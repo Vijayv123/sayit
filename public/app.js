@@ -128,7 +128,7 @@ function toggle() {
   if (on) return rec.stop();
   stopReading();
   rec = new Speech();
-  rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-IN';
+  rec.continuous = true; rec.interimResults = true; rec.lang = $('lang').value;
   const base = T.value.trim();
   let failed = false;
   rec.onresult = e => {
@@ -137,12 +137,14 @@ function toggle() {
     T.value = (base + ' ' + done).trim(); $('partial').textContent = live; draft();
   };
   rec.onerror = e => { failed = true; say('Mic problem: ' + e.error); };
-  rec.onend = () => { setOn(false); $('partial').textContent = ''; if (!failed && T.value.trim() !== base) save(); };
-  rec.start(); setOn(true); say('Listening. Tap again to save.');
+  rec.onend = () => { setOn(false); $('partial').textContent = ''; if (!failed) { T.focus(); say('Check or edit the text, then press Save idea.'); } };
+  rec.start(); setOn(true); say('Listening. Tap again to stop.');
 }
 
 $('mic').onclick = toggle;
 $('save').onclick = save;
+$('lang').value = localStorage.getItem('lang') || 'en-IN';
+$('lang').onchange = () => localStorage.setItem('lang', $('lang').value);
 $('search').oninput = render;
 document.onkeydown = e => { if (e.ctrlKey && e.key.toLowerCase() === 'm') { e.preventDefault(); toggle(); } };
 $('export').onclick = () => {
