@@ -55,6 +55,29 @@ async function save() {
   busy = false;
 }
 
+let playing = null; // button that is currently reading
+function stopReading() {
+  if (playing) playing.textContent = 'Listen';
+  playing = null;
+  window.speechSynthesis?.cancel();
+}
+function listen(text, b) {
+  if (!window.speechSynthesis) return say('This browser can’t read aloud.');
+  if (on) return say('Stop recording first.');
+  const same = playing === b;
+  stopReading();
+  if (same) return;
+  playing = b; b.textContent = 'Stop';
+  // short chunks: Chrome can cut off long speech
+  const parts = text.match(/[^.!?\n]{1,180}([.!?\n]+|\s|$)/g) || [text];
+  parts.forEach((part, n) => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = navigator.language || 'en-IN';
+    if (n === parts.length - 1) u.onend = () => { if (playing === b) stopReading(); };
+    speechSynthesis.speak(u);
+  });
+}
+
 function node(tag, text, cls) {
   const e = document.createElement(tag);
   e.textContent = text; if (cls) e.className = cls;
@@ -66,6 +89,7 @@ function card(i) {
   const a = node('article', '', color + (i.done ? ' done' : ''));
   const p = node('p', i.text), row = node('div', '', 'row');
   row.append(
+    button('Listen', b => listen(i.text, b)),
     button(i.done ? 'Reopen' : 'Done', () => change('PUT', i.id, { ...i, done: !i.done })),
     button('Copy', async b => { try { await navigator.clipboard.writeText(i.text); b.textContent = 'Copied'; } catch { say('Copy was blocked.'); } }),
     button('Edit', () => {
@@ -83,6 +107,7 @@ function card(i) {
 }
 function render() {
   if (editing) return;
+  stopReading();
   const q = $('search').value.toLowerCase();
   const shown = ideas.filter(i => (i.text + ' ' + i.project).toLowerCase().includes(q));
   $('projects').replaceChildren(...[...new Set(ideas.map(i => i.project).filter(Boolean))].map(n => new Option(n)));
@@ -101,6 +126,7 @@ const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 function toggle() {
   if (!Speech) { T.focus(); return say('Voice isn’t supported here. Use your keyboard’s mic key.'); }
   if (on) return rec.stop();
+  stopReading();
   rec = new Speech();
   rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-IN';
   const base = T.value.trim();
