@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say It: catch your ideas</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>What’s brewing in your head?</h1>
+  <p id="prompt"></p>
+  <button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11Z"/></svg><span id="label">Speak</span></button>
+  <p id="status" role="status">Tap the orb or press Ctrl + M</p>
+  <div class="composer">
+    <textarea id="text" aria-label="Your idea" placeholder="Your words land here. Typing works too."></textarea>
+    <p id="partial"></p>
+    <div class="row">
+      <input id="project" list="projects" maxlength="80" placeholder="Project name" aria-label="Project">
+      <datalist id="projects"></datalist>
+      <button id="save" class="primary">Save idea</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="row bar">
+    <h2 id="count">Your idea wall</h2>
+    <input id="search" type="search" placeholder="Search ideas" aria-label="Search ideas">
+    <button id="export">Download all</button>
+  </div>
+  <div id="wall"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
